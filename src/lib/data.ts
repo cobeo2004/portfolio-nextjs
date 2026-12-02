@@ -463,7 +463,7 @@ export const experienceData: TRole[] = [
     mono: "BT",
     title: "AI Product Engineer",
     org: "Blank Theory, Mount Waverley (part-time)",
-    when: "Oct 2026 - Now",
+    when: "Oct 2026 - Nov 2026",
     points: [
       "Crafting agents into the product, from first prototype to release.",
     ],
