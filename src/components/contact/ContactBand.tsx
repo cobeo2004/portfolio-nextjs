@@ -27,9 +27,8 @@ export default function ContactBand({ page = false }: { page?: boolean }) {
             </h2>
           )}
           <p className="lede">
-            Hiring an AI product, forward deployed or full-stack engineer, or
-            need an agent working inside your operations? I reply within two
-            working days.
+            Need a full-stack, AI or forward deployed engineer, or an agent
+            working inside your operations? I reply within two working days.
           </p>
           <CopyEmail email={siteConfig.email} />
           <div className="socials">
