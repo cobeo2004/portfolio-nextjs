@@ -14,7 +14,7 @@ export default function Footer() {
               Simon Nguyen
             </TransitionLink>
             <p>
-              AI product and full-stack engineer in Melbourne. Agents, RAG
+              Full-stack and AI engineer in Melbourne. Agents, RAG
               and voice systems on backends that hold up.
             </p>
           </div>

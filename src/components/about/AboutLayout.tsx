@@ -79,7 +79,7 @@ export default function AboutLayout({
               {siteConfig.role}, {siteConfig.city}
             </span>
             <span className="about-status">
-              <i aria-hidden="true" /> Open to full-time roles
+              <i aria-hidden="true" /> Now at Plus Also Studios
             </span>
           </div>
           <nav className="ix" aria-label="On this page">

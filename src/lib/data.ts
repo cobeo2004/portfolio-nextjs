@@ -46,12 +46,12 @@ export const getProjectsData: () => Promise<TProjectList[]> = async () => {
 export const siteConfig = {
   name: "Simon Nguyen",
   url: "https://simon-nguyen.space",
-  role: "AI product and full-stack engineer",
+  role: "Full-stack and AI engineer",
   city: "Melbourne",
   email: "nxuantuanminh@gmail.com",
-  now: "AI Product Engineer at Blank Theory, open to full-time roles",
+  now: "Full Stack Engineer at Plus Also Studios, building Unicorn",
   description:
-    "AI product and full-stack engineer in Melbourne building AI agents on solid backends.",
+    "Full-stack and AI engineer in Melbourne building AI agents on solid backends.",
   // Cut-out photo for the home hero. Set it to null to show the SN mark instead.
   portrait: {
     src: "/img/simon.webp",
@@ -74,11 +74,10 @@ export const siteConfig = {
 
 // The role on the left of the home hero, cycled in this order.
 export const heroRoles = [
-  "AI product engineer",
-  "Forward deployed engineer",
-  "AI engineer",
-  "Software engineer",
   "Full-stack engineer",
+  "AI engineer",
+  "Forward deployed engineer",
+  "Software engineer",
 ];
 
 // Project screenshots that show through the water behind the home hero, in this order.
@@ -415,7 +414,7 @@ export const projectsData: TProject[] = [
   {
     slug: "unibuz",
     title: "Unibuz",
-    meta: "2025-now / Founding engineer",
+    meta: "2025-2026 / Founding engineer",
     desc: "An AI social platform for students across web, mobile and Supabase.",
     cats: ["ai", "backend"],
     size: "third",
@@ -456,6 +455,20 @@ export const projectFilters: TProjectFilter[] = [
 export const experienceData: TRole[] = [
   {
     logo: {
+      src: "/img/logo-plus-also-studios.png",
+      alt: "Plus Also Studios logo",
+      fill: true,
+    },
+    mono: "PA",
+    title: "Full Stack Engineer",
+    org: "Plus Also Studios (Howatson+Company), Melbourne",
+    when: "Nov 2026 - Now",
+    points: [
+      "Engineering Unicorn (unicornapp.io), the studio's AI campaign production platform for on-brand assets, personalisation at scale and attribution.",
+    ],
+  },
+  {
+    logo: {
       src: "/img/logo-blank-theory.png",
       alt: "Blank Theory logo",
       fill: true,
@@ -463,7 +476,7 @@ export const experienceData: TRole[] = [
     mono: "BT",
     title: "AI Product Engineer",
     org: "Blank Theory, Mount Waverley (part-time)",
-    when: "Oct 2026 - Now",
+    when: "Oct 2026 - Nov 2026",
     points: [
       "Crafting agents into the product, from first prototype to release.",
     ],
@@ -473,7 +486,7 @@ export const experienceData: TRole[] = [
     mono: "UB",
     title: "Founding Software Engineer",
     org: "Unibuz, South Yarra (contract)",
-    when: "Feb 2025 - Now",
+    when: "Feb 2025 - Nov 2026",
     points: [
       "Built the production backend of a social platform for Australian university students: 40+ Supabase Edge Functions for auth, AI, Stripe payments, anomaly detection and notifications.",
       "Built AI moderation with Gemini 2.5 Flash across text, images and media, triggered from the database on every submission, cutting manual review and lifting production by up to 40%.",
@@ -674,9 +687,9 @@ export const suggestedQuestions: TSuggestedQuestion[] = [
       "Models reason, plain code checks the rules, and a person signs off. In TrustLane that meant two bounded agents, deterministic compliance checks and human sign-off on every claim. At Arcadian I hardened RAG chatbots until successful prompt injections dropped to near zero.",
   },
   {
-    question: "Are you available?",
+    question: "What are you working on now?",
     fallback:
-      "Yes. I'm an AI Product Engineer at Blank Theory (part-time) and a founding engineer at Unibuz, and I'm open to full-time AI, forward deployed and full-stack roles, and to contract work. Email me from the contact page.",
+      "I'm a full-stack engineer at Plus Also Studios, part of Howatson+Company, building Unicorn: an AI campaign production platform for on-brand assets, personalisation and attribution. For anything else, email me from the contact page.",
   },
 ];
 

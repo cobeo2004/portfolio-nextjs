@@ -175,10 +175,7 @@ export default function MenuSheet({ buttonRef, current }: TMenuSheetProps) {
           </div>
           <div>
             <h4>Now</h4>
-            <p>
-              AI Product Engineer at Blank Theory. Open to full-time AI, FDE and
-              full-stack roles.
-            </p>
+            <p>Full Stack Engineer at Plus Also Studios, building Unicorn.</p>
           </div>
           <div>
             <h4>Email</h4>
