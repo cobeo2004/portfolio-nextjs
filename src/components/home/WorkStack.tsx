@@ -1,4 +1,8 @@
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+"use client";
+
+import { useRef, useState } from "react";
+import { X } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import Image from "next/image";
 import type React from "react";
 import TransitionLink from "@/components/navigation/TransitionLink";
@@ -71,8 +75,11 @@ const visuals: Record<string, React.ReactNode> = {
   ),
 };
 
-// Selected work as a sticky stack: each panel pins, then shrinks back as the next arrives.
+const photos: Record<string, string> = { trustlane: "/img/trustlane.webp", "zero-to-hero": "/img/zth.webp" };
+
 export default function WorkStack() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [panel, select] = useState<(typeof stackPanels)[number] | null>(null);
   return (
     <section id="work">
       <div className="wrap">
@@ -91,9 +98,40 @@ export default function WorkStack() {
             </TransitionLink>
           </div>
         </div>
-        <div className="stack" data-stack>
-          {stackPanels.map((panel) => (
-            <article key={panel.slug} className="panel">
+        <div className="desk">
+          {stackPanels.map((item) => {
+            const photo = photos[item.slug];
+            return (
+              <button key={item.slug} type="button" aria-haspopup="dialog"
+                onClick={(event) => {
+                  const el = dialog.current!;
+                  const box = event.currentTarget.getBoundingClientRect();
+                  select(item);
+                  el.showModal();
+                  el.scrollTop = 0;
+                  requestAnimationFrame(() => {
+                    el.style.transformOrigin = `${box.left + box.width / 2 - el.offsetLeft}px ${box.top + box.height / 2 - el.offsetTop}px`;
+                  });
+                }}>
+                {photo ? (
+                  <Image src={photo} alt="" width={640} height={400} sizes="(max-width: 700px) 48vw, 32vw" />
+                ) : <i className={item.slug} aria-hidden="true" />}
+                <span>{item.title}{item.hl}{item.after} <ArrowUpRight /></span>
+              </button>
+            );
+          })}
+        </div>
+        <dialog ref={dialog} className="project-sheet" data-lenis-prevent
+          aria-label={panel ? panel.title + panel.hl + (panel.after ?? "") : "Project"} onClose={(event) => {
+            if (!event.currentTarget.open) select(null);
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) dialog.current?.close();
+          }}>
+          <button className="close-sheet" type="button" aria-label="Close project"
+            onClick={() => dialog.current?.close()}><X /></button>
+          {panel && (
+            <article className="panel">
               <div className="p-text">
                 <span className="meta">{panel.meta}</span>
                 <h3 className="display">
@@ -133,6 +171,7 @@ export default function WorkStack() {
                       <TransitionLink
                         className="btn btn-primary"
                         href={panel.cta.href}
+                        onClick={() => dialog.current?.close()}
                       >
                         {panel.cta.label}{" "}
                         <ArrowRight className="ico" aria-hidden="true" />
@@ -142,10 +181,9 @@ export default function WorkStack() {
                 )}
               </div>
               <div className="p-vis">{visuals[panel.slug]}</div>
-              <span className="dim" aria-hidden="true" />
             </article>
-          ))}
-        </div>
+          )}
+        </dialog>
       </div>
     </section>
   );

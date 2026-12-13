@@ -3,7 +3,7 @@
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSite } from "@/hooks/useSite";
-import { gsap, prefersReducedMotion, SplitText } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 // The footer sits fixed underneath the page, and the end of every page lifts away to
 // uncover it (after Dennis Snellenberg's portfolio). A spacer the footer's height keeps
@@ -39,28 +39,19 @@ export default function Curtain({ children }: { children: React.ReactNode }) {
     return () => document.documentElement.classList.remove("curtain");
   }, [enabled]);
 
-  // The footer drifts up into place and the big name rises letter by letter as it is uncovered.
+  // The hills move more slowly than the links above them.
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const footer = wrap?.querySelector("footer");
     if (!wrap || !footer || prefersReducedMotion()) return;
     const trigger = enabled ? spacerRef.current : footer;
     const ctx = gsap.context(() => {
-      const name = wrap.querySelector<HTMLElement>(".big-name");
-      if (name) {
-        const split = SplitText.create(name, { type: "chars" });
-        gsap.from(split.chars, {
-          yPercent: 110,
-          ease: "none",
-          stagger: 0.04,
-          scrollTrigger: {
-            trigger,
-            start: "top bottom",
-            end: "bottom bottom",
-            scrub: true,
-          },
-        });
-      }
+      gsap.fromTo(footer.querySelector(".valley"),
+        { yPercent: -7 },
+        { yPercent: 0, ease: "none", scrollTrigger: {
+          trigger, start: "top bottom", end: "bottom bottom", scrub: true,
+        } },
+      );
       if (enabled)
         gsap.fromTo(
           footer.querySelector(".wrap"),

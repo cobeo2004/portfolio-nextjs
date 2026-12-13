@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { toast } from "sonner";
 
 export default function CopyEmail({ email }: { email: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLAnchorElement>(null);
 
   const selectAddress = () => {
     if (!ref.current) return;
@@ -28,11 +28,11 @@ export default function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="mail">
-      <span className="addr" ref={ref}>
+      <a className="addr" href={`mailto:${email}`} ref={ref}>
         {email}
-      </span>
+      </a>
       <button className="btn btn-inv !h-[46px]" type="button" onClick={copy}>
-        <Copy className="ico" aria-hidden="true" /> Copy
+        <Copy className="ico" aria-hidden="true" /> <span>Copy</span>
       </button>
     </div>
   );

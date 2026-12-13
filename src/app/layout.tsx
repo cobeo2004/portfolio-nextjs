@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./summer.css";
+import "./credits.css";
 import clsx from "clsx";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
@@ -8,6 +10,7 @@ import CommandPalette from "@/components/chatbot/CommandPalette";
 import Cursor from "@/components/motion/Cursor";
 import Curtain from "@/components/footer/Curtain";
 import Footer from "@/components/footer/Footer";
+import Intro from "@/components/footer/Intro";
 import Nav from "@/components/navigation/Nav";
 import WizardMode from "@/components/wizard/WizardMode";
 import { siteConfig } from "@/lib/data";
@@ -94,7 +97,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#eef0f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0b0f" },
+    { media: "(prefers-color-scheme: dark)", color: "#201d32" },
   ],
 };
 
@@ -117,7 +120,8 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
-      <body>
+      <body id="page-start">
+        <Intro />
         <QueryProvider>
           <SiteProvider>
             <WizardMode />

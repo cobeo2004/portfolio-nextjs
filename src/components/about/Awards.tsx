@@ -6,9 +6,12 @@ export default function Awards() {
   return (
     <section className="block-pad pt-0" id="awards">
       <div className="wrap">
-        <h2 className="display h2" data-split>
-          Wins and <span className="hl">school</span>
-        </h2>
+        <div className="railway">
+          <div className="railway-view" data-par="-9" aria-hidden="true" />
+          <h2 className="display h2" data-split>
+            Wins and <span className="hl">school</span>
+          </h2>
+        </div>
         <div className="awards">
           {awardsData.map((award) => (
             <div key={award.title} className="award" data-row>

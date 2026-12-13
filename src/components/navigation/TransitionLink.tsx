@@ -8,7 +8,7 @@ type TTransitionLinkProps = Omit<React.ComponentProps<typeof Link>, "href"> & {
   href: string;
 };
 
-// A Next.js <Link> that plays the stair-column wipe before the route changes.
+// A Next.js <Link> that turns the illustrated page for internal navigation.
 export default function TransitionLink({
   href,
   onClick,
