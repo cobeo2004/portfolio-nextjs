@@ -16,9 +16,7 @@ import {
 //   data-count      numbers count up (data-pre / data-suf around the value)
 //   data-par        parallax by the given percent; data-drift sideways drift
 //   data-light      a paragraph lights up word by word while scrolling
-//   data-stack      sticky panels shrink back as the next one arrives
 //   data-shot       screenshots drift inside their frame and lean with scroll speed
-//   data-rise-band  the contact band's stair blocks
 // Other scroll-ins play in reverse when you scroll back up past them.
 export default function PageMotion() {
   useLayoutEffect(() => {
@@ -28,7 +26,6 @@ export default function PageMotion() {
     const q = <T extends Element = HTMLElement>(sel: string) =>
       Array.from(main.querySelectorAll<T & Element>(sel)) as T[];
     const cleanups: (() => void)[] = [];
-    const mm = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
       // Page titles: letters rise out of their line and stretch to full width, like the
@@ -299,50 +296,10 @@ export default function PageMotion() {
         });
       });
 
-      mm.add("(min-width: 961px)", () => {
-        q<HTMLElement>("[data-stack]").forEach((stack) => {
-          const panels = Array.from(
-            stack.querySelectorAll<HTMLElement>(".panel"),
-          );
-          panels.slice(0, -1).forEach((panel, i) => {
-            const st = {
-              trigger: panels[i + 1],
-              start: "top bottom",
-              end: "top 20%",
-              scrub: true,
-            };
-            gsap.to(panel, { scale: 0.94, ease: "none", scrollTrigger: st });
-            gsap.to(panel.querySelector(".dim"), {
-              opacity: 0.65,
-              ease: "none",
-              scrollTrigger: { ...st },
-            });
-          });
-        });
-      });
-
-      const band = q("[data-rise-band]");
-      if (band.length)
-        gsap.fromTo(
-          band,
-          { yPercent: 100 },
-          {
-            yPercent: 0,
-            duration: 1,
-            ease: "expo.out",
-            stagger: 0.12,
-            scrollTrigger: {
-              trigger: ".band",
-              start: "top 70%",
-              toggleActions: "play none none reverse",
-            },
-          },
-        );
-
       // Screenshots tilt toward the pointer.
       q<HTMLElement>(".tilt").forEach((el) => {
         const host = el.parentElement;
-        if (!host) return;
+        if (!host || !window.matchMedia("(hover: hover)").matches) return;
         const rx = gsap.quickTo(el, "rotationX", {
           duration: 0.5,
           ease: "power3",
@@ -353,7 +310,7 @@ export default function PageMotion() {
         });
         gsap.set(el, { transformPerspective: 1200 });
         const move = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect();
+          const r = host.getBoundingClientRect();
           ry(((e.clientX - r.left) / r.width - 0.5) * 10);
           rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
         };
@@ -400,7 +357,6 @@ export default function PageMotion() {
     return () => {
       window.removeEventListener("load", refresh);
       cleanups.forEach((fn) => fn());
-      mm.revert();
       ctx.revert();
     };
   }, []);

@@ -1,13 +1,14 @@
 "use client";
 
 import {
+  ArrowElbowDownLeft,
   ArrowRight,
-  Hash,
   MagnifyingGlass,
   Sparkle,
+  X,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAskCV } from "@/hooks/useAskCV";
 import { useSite } from "@/hooks/useSite";
 import { suggestedQuestions } from "@/lib/data";
@@ -29,15 +30,13 @@ const jumps = [
 export default function CommandPalette() {
   const { askOpen, closeAsk, navigate } = useSite();
   const { question, answer, status, note, ask, reset } = useAskCV();
-  const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState(0);
   const [answering, setAnswering] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDialogElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
 
   const items = useMemo<TItem[]>(() => {
     const q = query.toLowerCase().trim();
@@ -51,86 +50,51 @@ export default function CommandPalette() {
     return [...asks, ...go];
   }, [query]);
 
-  // Open and close with the drop-in and the solid shadow that snaps on after it lands.
-  useEffect(() => {
-    const reduce = prefersReducedMotion();
+  useLayoutEffect(() => {
+    const dialog = rootRef.current;
+    const box = boxRef.current;
+    if (!dialog || !box || (!askOpen && !dialog.open)) return;
+
     if (askOpen) {
-      lastFocus.current = document.activeElement as HTMLElement | null;
-      setVisible(true);
-      setQuery("");
-      setSel(0);
-      setAnswering(false);
-      reset();
+      if (!dialog.open) dialog.showModal();
+      inputRef.current?.focus({ preventScroll: true });
+    }
+    if (prefersReducedMotion()) {
+      if (!askOpen) dialog.close();
       return;
     }
-    if (!visible) return;
-    lastFocus.current?.focus?.();
-    if (reduce || !rootRef.current || !boxRef.current) {
-      setVisible(false);
-      return;
-    }
-    gsap.killTweensOf([rootRef.current, boxRef.current]);
-    gsap.to(boxRef.current, {
-      y: -14,
-      scale: 0.97,
-      opacity: 0,
-      boxShadow: "0px 0px 0 var(--ink)",
-      duration: 0.22,
-      ease: "power2.in",
+
+    const scene = gsap.context(() => {
+      if (askOpen) {
+        gsap.fromTo(dialog, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+        gsap.fromTo(
+          box,
+          { y: 18, scale: 0.98, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "expo.out" },
+        );
+      } else {
+        gsap.to(box, { y: -14, scale: 0.97, duration: 0.22, ease: "power2.in" });
+        gsap.to(dialog, {
+          opacity: 0,
+          duration: 0.24,
+          ease: "power1.in",
+          onComplete: () => dialog.close(),
+        });
+      }
     });
-    gsap.to(rootRef.current, {
-      opacity: 0,
-      duration: 0.26,
-      ease: "power1.in",
-      onComplete: () => {
-        gsap.set([rootRef.current, boxRef.current], { clearProps: "all" });
-        setVisible(false);
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => scene.revert();
   }, [askOpen]);
 
   useLayoutEffect(() => {
-    if (!visible || !askOpen) return;
-    window.setTimeout(() => inputRef.current?.focus(), 20);
-    if (prefersReducedMotion() || !rootRef.current || !boxRef.current) return;
-    gsap.killTweensOf([rootRef.current, boxRef.current]);
-    gsap.fromTo(
-      rootRef.current,
-      { opacity: 0 },
-      { opacity: 1, duration: 0.25, ease: "power1.out" },
-    );
-    gsap.fromTo(
-      boxRef.current,
-      { y: -28, scale: 0.96, opacity: 0, boxShadow: "0px 0px 0 var(--ink)" },
-      { y: 0, scale: 1, opacity: 1, duration: 0.55, ease: "expo.out" },
-    );
-    gsap.to(boxRef.current, {
-      boxShadow: "12px 12px 0 var(--ink)",
-      duration: 0.35,
-      ease: "back.out(2.5)",
-      delay: 0.22,
-    });
-  }, [visible, askOpen]);
-
-  // List rows cascade in whenever the results change.
-  useLayoutEffect(() => {
-    if (!visible || prefersReducedMotion() || !listRef.current) return;
-    gsap.from(listRef.current.children, {
-      y: 10,
-      opacity: 0,
-      duration: 0.4,
-      ease: "expo.out",
-      stagger: 0.028,
-      overwrite: true,
-    });
-  }, [visible, items, answering]);
-
-  useEffect(() => {
+    if (!askOpen) return;
+    if (answering || sel === 0) {
+      listRef.current?.scrollTo(0, 0);
+      return;
+    }
     listRef.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
+  }, [askOpen, sel, answering, query]);
 
   const run = (item: TItem) => {
     if (item.kind === "jump") {
@@ -149,16 +113,27 @@ export default function CommandPalette() {
   const jumpItems = items.filter((i) => i.kind === "jump");
 
   return (
-    <div
+    <dialog
       ref={rootRef}
       className="cmdk"
-      hidden={!visible}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Ask my CV and jump to"
+      data-lenis-prevent
+      aria-label="Ask my CV or find a page"
+      onClose={() => {
+        setQuery("");
+        setSel(0);
+        setAnswering(false);
+        reset();
+      }}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeAsk();
+      }}
       onClick={(e) => e.target === e.currentTarget && closeAsk()}
     >
       <div className="cmdk-box" ref={boxRef}>
+        <div className="cmdk-scene">
+          <h2>Ask my <em>CV</em></h2>
+        </div>
         <div className="cmdk-in">
           <MagnifyingGlass className="ico" aria-hidden="true" />
           <label className="sr" htmlFor="cmdkInput">
@@ -167,7 +142,7 @@ export default function CommandPalette() {
           <input
             ref={inputRef}
             id="cmdkInput"
-            placeholder="Ask my CV, or jump to a section"
+            placeholder="Ask a question or search"
             autoComplete="off"
             value={query}
             onChange={(e) => {
@@ -189,7 +164,10 @@ export default function CommandPalette() {
               }
             }}
           />
-          <kbd>esc</kbd>
+          <button type="button" className="cmdk-close" aria-label="Close" onClick={closeAsk}>
+            <kbd>Esc</kbd>
+            <X className="ico" aria-hidden="true" />
+          </button>
         </div>
         <div
           className="cmdk-list"
@@ -221,7 +199,7 @@ export default function CommandPalette() {
             </div>
           ) : (
             <>
-              {askItems.length > 0 && <h5>Ask my CV</h5>}
+              {askItems.length > 0 && <h5>{query.trim() ? "Ask" : "Suggested questions"}</h5>}
               {askItems.map((item) => {
                 const i = items.indexOf(item);
                 const free = !item.fallback;
@@ -237,10 +215,11 @@ export default function CommandPalette() {
                   >
                     <Sparkle className="ico" aria-hidden="true" />
                     {free ? `Ask: ${item.label}` : item.label}
+                    <ArrowElbowDownLeft className="ico return-key" aria-hidden="true" />
                   </button>
                 );
               })}
-              {jumpItems.length > 0 && <h5>Go to</h5>}
+              {jumpItems.length > 0 && <h5>Pages</h5>}
               {jumpItems.map((item) => {
                 const i = items.indexOf(item);
                 return (
@@ -253,8 +232,9 @@ export default function CommandPalette() {
                     onMouseEnter={() => setSel(i)}
                     onClick={() => run(item)}
                   >
-                    <Hash className="ico" aria-hidden="true" />
+                    <ArrowRight className="ico" aria-hidden="true" />
                     {item.label}
+                    <ArrowElbowDownLeft className="ico return-key" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -262,6 +242,6 @@ export default function CommandPalette() {
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -18,6 +18,7 @@ export default function WorkPage() {
   return (
     <main>
       <PageHead
+        scene="city"
         crumbs={[{ label: "Home", href: "/" }, { label: "Work" }]}
         title="Wo"
         hl="rk"

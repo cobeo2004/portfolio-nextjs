@@ -1,6 +1,8 @@
 "use client";
 
+import Plane from "@/components/icons/Plane";
 import type React from "react";
+import { useState } from "react";
 import { useFormEmailSubmit } from "@/hooks/useFormEmailSubmit";
 
 type TFieldProps = {
@@ -22,8 +24,25 @@ const Field = ({ id, label, error, children }: TFieldProps) => (
   </div>
 );
 
+const stamps = ["Lighthouse", "Balloon", "Melbourne tram"];
+
+function LetterStamp() {
+  const [index, setIndex] = useState(0);
+  return (
+    <button
+      type="button"
+      className="stamp-picker"
+      aria-label={`Change stamp. Current design is ${stamps[index]}`}
+      onClick={() => setIndex((current) => (current + 1) % stamps.length)}
+    >
+      <span key={index} className="postage" data-design={index} aria-hidden="true" />
+      Change stamp
+    </button>
+  );
+}
+
 // Sends through EmailJS (see useFormEmailSubmit); validation messages say how to fix the field.
-export default function ContactForm() {
+export default function ContactForm({ stationery = false }: { stationery?: boolean }) {
   const { res, onSubmit, status } = useFormEmailSubmit();
   const {
     register,
@@ -32,8 +51,27 @@ export default function ContactForm() {
   } = res;
 
   return (
-    <form className="form" noValidate onSubmit={handleSubmit(onSubmit)}>
-      <h3 className="display">Get in touch</h3>
+    <form
+      id={stationery ? "write" : undefined}
+      aria-labelledby={stationery ? "letter-title" : undefined}
+      tabIndex={stationery ? -1 : undefined}
+      className="form"
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      {stationery ? (
+        <div className="letterhead">
+          <div>
+            <h2 id="letter-title" className="display">To Simon Nguyen</h2>
+            <p>Melbourne, Australia</p>
+          </div>
+          <LetterStamp />
+        </div>
+      ) : (
+        <h3 className="display">Get in touch
+          <span className={status === "sent" ? "letter sent" : "letter"}><Plane /></span>
+        </h3>
+      )}
       <Field id="fName" label="Name" error={errors.name?.message}>
         {(describedBy) => (
           <input
@@ -91,6 +129,9 @@ export default function ContactForm() {
           disabled={status === "sending"}
         >
           {status === "sending" ? "Sending..." : "Send message"}
+          {stationery && (
+            <span className={status === "sent" ? "letter sent" : "letter"}><Plane /></span>
+          )}
         </button>
         <span className="fstat" aria-live="polite">
           {status === "sent" && "Thanks. I reply within two working days."}

@@ -2,7 +2,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import CasePipeline from "@/components/case-study/CasePipeline";
 import ContactBand from "@/components/contact/ContactBand";
-import Crumbs from "@/components/layout/Crumbs";
+import PageHead from "@/components/layout/PageHead";
 import PageMotion from "@/components/motion/PageMotion";
 import TransitionLink from "@/components/navigation/TransitionLink";
 import CallViz from "@/components/widgets/CallViz";
@@ -36,23 +36,24 @@ export default function SyncnapsePage() {
   return (
     <main>
       <div className="cs-wrap">
-        <section className="cs-hero">
+        <PageHead
+          scene="studio"
+          crumbs={[
+            { label: "Home", href: "/" },
+            { label: "Work", href: "/work" },
+            { label: "Syncnapse" },
+          ]}
+          title="Sync"
+          hl="napse"
+        >
+          <p className="lede">
+            An AI teammate that joins your call, listens, speaks when it is
+            addressed, and turns the meeting into company memory your
+            organisation owns.
+          </p>
+        </PageHead>
+        <section>
           <div className="wrap">
-            <Crumbs
-              items={[
-                { label: "Home", href: "/" },
-                { label: "Work", href: "/work" },
-                { label: "Syncnapse" },
-              ]}
-            />
-            <h1 className="display" data-kinetic>
-              Sync<span className="hl">napse</span>
-            </h1>
-            <p className="lede mt-7 max-w-[52ch]">
-              An AI teammate that joins your call, listens, speaks when it is
-              addressed, and turns the meeting into company memory your
-              organisation owns.
-            </p>
             <dl className="cs-meta" data-rise>
               {facts.map((f) => (
                 <div key={f.term}>
@@ -62,8 +63,6 @@ export default function SyncnapsePage() {
               ))}
             </dl>
             <div className="cs-vis" data-reveal>
-              <div className="blk left-0 bottom-0 w-[18%] h-[60%] bg-cobalt" />
-              <div className="blk left-[18%] bottom-0 w-[10%] h-[30%] bg-ink" />
               <CallViz className="w-[min(640px,100%)]" />
             </div>
           </div>

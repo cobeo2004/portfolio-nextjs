@@ -4,15 +4,13 @@ import { Moon, Sparkle, Sun } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import Mark from "@/components/icons/Mark";
+import Plane from "@/components/icons/Plane";
 import { useSite } from "@/hooks/useSite";
 import { navItems } from "@/lib/data";
 import MenuSheet from "./MenuSheet";
 import TransitionLink from "./TransitionLink";
 import { pageKey } from "./pageKey";
 
-// Header after Lead the Way: transparent at the top, a floating glass bar once the page moves,
-// hidden while reading down and back as soon as you scroll up.
 export default function Nav() {
   const { theme, toggleTheme, menuOpen, setMenuOpen } = useSite();
   const pathname = usePathname();
@@ -21,18 +19,25 @@ export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const progRef = useRef<HTMLSpanElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const lastY = useRef(0);
 
   useEffect(() => {
+    let lastY = window.scrollY;
+    let travel = 0;
     const onScroll = () => {
-      const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(y > 24);
-      if (y > 320 && y > lastY.current + 2) setHidden(true);
-      if (y < lastY.current - 2) setHidden(false);
-      lastY.current = y;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.min(max, Math.max(0, window.scrollY));
+      const delta = y - lastY;
+      lastY = y;
+
+      // Accumulate slow scrolls, but ignore small reversals from trackpad inertia.
+      travel = travel * delta < 0 ? delta : travel + delta;
+      if (y >= 40) setScrolled(true);
+      else if (y <= 8) setScrolled(false);
+      if (y <= 280 || travel <= -14) setHidden(false);
+      else if (y > 320 && travel >= 36) setHidden(true);
+
       if (progRef.current)
-        progRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+        progRef.current.style.transform = `scaleX(${max ? y / max : 0})`;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -40,14 +45,15 @@ export default function Nav() {
   }, [pathname]);
 
   const next = theme === "light" ? "dark" : "light";
-  const glass = scrolled || current === "contact";
+  const scenic = current === "home" || current === "work" || current === "about" || current === "contact";
 
   return (
     <>
       <header
         className={clsx(
           "nav",
-          glass && "glass",
+          scenic && "scenic-nav",
+          scrolled && "glass",
           hidden && !menuOpen && "hide",
           menuOpen && "nav-open",
         )}
@@ -58,12 +64,11 @@ export default function Nav() {
             href="/"
             aria-label="Simon Nguyen, home"
           >
-            <Mark />
-            Simon Nguyen
+            <Plane /> SN
           </TransitionLink>
           <nav className="nav-links" aria-label="Pages">
             {navItems
-              .filter((item) => ["work", "about", "contact"].includes(item.key))
+              .filter((item) => ["home", "about", "work", "contact"].includes(item.key))
               .map((item) => (
                 <TransitionLink
                   key={item.key}
@@ -75,7 +80,7 @@ export default function Nav() {
               ))}
           </nav>
           <div className="nav-end">
-            <button className="pill" type="button" data-cmdk>
+            <button className="pill" type="button" data-cmdk aria-label="Ask my CV">
               <Sparkle className="ico" aria-hidden="true" />
               <span className="lbl">Ask my CV</span>
               <kbd>⌘K</kbd>

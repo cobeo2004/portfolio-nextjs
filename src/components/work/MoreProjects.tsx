@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { moreProjectsData, siteConfig } from "@/lib/data";
-import { prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 // More projects as a sideways row you scroll yourself: swipe left or right on a trackpad,
 // hold Shift and use the mouse wheel, drag on touch, or use the arrow buttons. Plain vertical
@@ -21,34 +21,42 @@ export default function MoreProjects() {
       const max = track.scrollWidth - track.clientWidth;
       const p = max > 0 ? track.scrollLeft / max : 0;
       if (progRef.current) progRef.current.style.transform = `scaleX(${p})`;
-      setEdges({
-        start: track.scrollLeft <= 2,
-        end: track.scrollLeft >= max - 2,
-      });
+      const start = track.scrollLeft <= 2;
+      const end = track.scrollLeft >= max - 2;
+      setEdges((prev) => prev.start === start && prev.end === end ? prev : { start, end });
     };
 
     // Shift + wheel and sideways trackpad swipes scroll the row. Handling them here also
     // stops the page's smooth scroll from turning them into vertical movement.
     const onWheel = (e: WheelEvent) => {
       const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      if (!e.shiftKey && !sideways) return;
+      if (e.ctrlKey || (!e.shiftKey && !sideways)) return;
       const delta = sideways ? e.deltaX : e.deltaY;
+      if (!delta) return;
       e.preventDefault();
       e.stopPropagation();
-      const notch = e.deltaMode !== 0 || Math.abs(delta) >= 50;
-      track.scrollBy({
-        left: e.deltaMode === 1 ? delta * 40 : delta,
-        behavior: notch && !prefersReducedMotion() ? "smooth" : "auto",
-      });
+      gsap.killTweensOf(track, "scrollLeft");
+      // A snap point can turn even a tiny wheel delta into a whole card.
+      track.style.scrollSnapType = "none";
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? track.clientWidth : 1;
+      track.scrollLeft += delta * unit * 0.5;
+    };
+
+    const onTouchStart = () => {
+      gsap.killTweensOf(track, "scrollLeft");
+      track.style.removeProperty("scroll-snap-type");
     };
 
     sync();
     track.addEventListener("scroll", sync, { passive: true });
     track.addEventListener("wheel", onWheel, { passive: false });
+    track.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("resize", sync);
     return () => {
+      gsap.killTweensOf(track, "scrollLeft");
       track.removeEventListener("scroll", sync);
       track.removeEventListener("wheel", onWheel);
+      track.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("resize", sync);
     };
   }, []);
@@ -57,9 +65,14 @@ export default function MoreProjects() {
     const track = trackRef.current;
     const card = track?.querySelector("li");
     if (!track || !card) return;
-    track.scrollBy({
-      left: dir * (card.getBoundingClientRect().width + 20),
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    track.style.scrollSnapType = "none";
+    const stride = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    const max = track.scrollWidth - track.clientWidth;
+    gsap.to(track, {
+      scrollLeft: gsap.utils.clamp(0, max, track.scrollLeft + dir * stride),
+      duration: prefersReducedMotion() ? 0 : 0.7,
+      ease: "power1.inOut",
+      overwrite: "auto",
     });
   };
 

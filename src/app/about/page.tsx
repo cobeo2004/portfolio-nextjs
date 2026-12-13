@@ -1,3 +1,4 @@
+import { FileText, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import AboutLayout from "@/components/about/AboutLayout";
 import Awards from "@/components/about/Awards";
@@ -6,7 +7,7 @@ import SkillBeam from "@/components/about/SkillBeam";
 import ContactBand from "@/components/contact/ContactBand";
 import PageHead from "@/components/layout/PageHead";
 import PageMotion from "@/components/motion/PageMotion";
-import { capabilitiesData } from "@/lib/data";
+import { capabilitiesData, siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "About",
@@ -18,6 +19,7 @@ export default function AboutPage() {
   return (
     <main>
       <PageHead
+        scene="cottage"
         crumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
         title="Ab"
         hl="out"
@@ -30,6 +32,21 @@ export default function AboutPage() {
       </PageHead>
       <AboutLayout>
         <section id="overview" className="about-overview">
+          <div className="about-id">
+            <div>
+              <b>{siteConfig.name}</b>
+              <span>{siteConfig.role}, {siteConfig.city}</span>
+              <span className="about-status">Now at Plus Also Studios</span>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a className="btn btn-primary" href={siteConfig.links.cv} target="_blank" rel="noopener">
+                <FileText className="ico" aria-hidden="true" /> Read my CV
+              </a>
+              <button className="btn btn-line" type="button" data-cmdk>
+                <Sparkle className="ico" aria-hidden="true" /> Ask my CV
+              </button>
+            </div>
+          </div>
           <div className="about-copy" data-rise>
             <p>
               The backend is where I&apos;m happiest: queues, caches, contracts

@@ -1,16 +1,22 @@
-import Mark from "@/components/icons/Mark";
+import { ReplayIntro } from "./Intro";
 import TransitionLink from "@/components/navigation/TransitionLink";
 import WizardToggle from "@/components/wizard/WizardToggle";
 import { navItems, siteConfig } from "@/lib/data";
 
 export default function Footer() {
   return (
-    <footer>
+    <footer className="end-credits">
+      <div className="valley" aria-hidden="true" />
+      <div className="lanterns" aria-hidden="true">
+        {Array.from({ length: 22 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 41) % 100}%`, bottom: `${(i * 17) % 29}%`, animationDelay: `-${i * .75}s` }} />
+        ))}
+      </div>
       <div className="wrap">
         <div className="foot">
           <div>
             <TransitionLink className="brand mb-3.5" href="/">
-              <Mark />
+              <i className="postmark" aria-hidden="true" />
               Simon Nguyen
             </TransitionLink>
             <p>
@@ -46,16 +52,15 @@ export default function Footer() {
             </a>
           </div>
           <div>
-            <h4>Hidden</h4>
+            <h4>Extras</h4>
+            <ReplayIntro />
             <WizardToggle />
             <p className="mt-1.5 !text-[13px]">
               Or type <kbd>accio</kbd> anywhere.
             </p>
           </div>
         </div>
-        <div className="display big-name" aria-hidden="true">
-          Simon Nguyen
-        </div>
+        <a className="back-up" href="#page-start">Back to top ↑</a>
       </div>
     </footer>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import ChapterTurn from "@/components/navigation/ChapterTurn";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
 import type React from "react";
@@ -63,8 +64,7 @@ export default function SiteProvider({
   const [askOpen, setAskOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
-  const wipeRef = useRef<HTMLDivElement>(null);
-  const wiping = useRef(false);
+  const [destination, setDestination] = useState<string | null>(null);
   const firstPath = useRef(true);
 
   const theme: TTheme = wizard
@@ -120,15 +120,17 @@ export default function SiteProvider({
 
   // Overlays freeze the page behind them.
   useEffect(() => {
-    const locked = menuOpen || askOpen;
+    const locked = menuOpen || askOpen || !!destination;
     document.documentElement.style.overflow = locked ? "hidden" : "";
     if (locked) lenisRef.current?.stop();
     else lenisRef.current?.start();
-  }, [menuOpen, askOpen]);
+  }, [menuOpen, askOpen, destination]);
 
   const scrollToTarget = useCallback((target: HTMLElement | number) => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -20 });
+      // Respect the same anchor clearance as native scrollIntoView.
+      const margin = typeof target === "number" ? 0 : parseFloat(getComputedStyle(target).scrollMarginTop);
+      lenisRef.current.scrollTo(target, { offset: -(margin || 20) });
       return;
     }
     const behavior = prefersReducedMotion() ? "auto" : "smooth";
@@ -136,38 +138,20 @@ export default function SiteProvider({
     else target.scrollIntoView({ behavior });
   }, []);
 
-  // Page transitions: four stair columns cover the screen, the route changes, then they lift.
   const navigate = useCallback(
     (href: string) => {
-      const go = () => {
-        setAskOpen(false);
-        setMenuOpen(false);
-        if (href === pathname) {
-          scrollToTarget(0);
-          return;
-        }
-        const cols = wipeRef.current?.children;
-        if (!cols || prefersReducedMotion()) {
-          router.push(href);
-          return;
-        }
-        wiping.current = true;
-        gsap.set(cols, { transformOrigin: "50% 100%" });
-        gsap.to(cols, {
-          scaleY: 1,
-          duration: 0.5,
-          ease: "power3.inOut",
-          stagger: 0.06,
-          onComplete: () => router.push(href),
-        });
-      };
-      // Let the menu sheet start closing before the columns rise.
-      if (menuOpen && href !== pathname) {
-        setMenuOpen(false);
-        window.setTimeout(go, 180);
-      } else go();
+      if (destination) return;
+      setAskOpen(false);
+      setMenuOpen(false);
+      if (href === pathname) {
+        scrollToTarget(0);
+      } else if (prefersReducedMotion()) {
+        router.push(href);
+      } else {
+        setDestination(href);
+      }
     },
-    [pathname, router, menuOpen, scrollToTarget],
+    [destination, pathname, router, scrollToTarget],
   );
 
   // A route change always closes the overlays.
@@ -186,18 +170,6 @@ export default function SiteProvider({
     lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo(0, 0);
     requestAnimationFrame(() => ScrollTrigger.refresh());
-    const cols = wipeRef.current?.children;
-    if (wiping.current && cols) {
-      wiping.current = false;
-      gsap.set(cols, { scaleY: 1, transformOrigin: "50% 0%" });
-      gsap.to(cols, {
-        scaleY: 0,
-        duration: 0.6,
-        ease: "power3.inOut",
-        stagger: 0.06,
-        delay: 0.05,
-      });
-    }
   }, [pathname]);
 
   // Buttons marked data-cmdk open the CV palette; same-page anchors scroll smoothly.
@@ -217,6 +189,7 @@ export default function SiteProvider({
       if (!el) return;
       e.preventDefault();
       setMenuOpen(false);
+      if (el.hasAttribute("tabindex")) el.focus({ preventScroll: true });
       scrollToTarget(el);
     };
     document.addEventListener("click", onClick);
@@ -228,8 +201,10 @@ export default function SiteProvider({
   const konami = useRef(0);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest(".prologue")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        document.querySelector<HTMLDialogElement>(".project-sheet[open]")?.close();
         setMenuOpen(false);
         setAskOpen((open) => !open);
         return;
@@ -297,12 +272,7 @@ export default function SiteProvider({
 
   return (
     <SiteContext.Provider value={value}>
-      <div className="wipe" ref={wipeRef} aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
+      <ChapterTurn href={destination} onFinish={setDestination} />
       {children}
     </SiteContext.Provider>
   );

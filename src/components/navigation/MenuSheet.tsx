@@ -130,12 +130,8 @@ export default function MenuSheet({ buttonRef, current }: TMenuSheetProps) {
                 onMouseEnter={() => setHovered(item.key)}
                 onFocus={() => setHovered(item.key)}
               >
-                <span
-                  className="lvl"
-                  aria-hidden="true"
-                  style={{ "--f": `${(i + 1) * 20}%` } as React.CSSProperties}
-                >
-                  <i />
+                <span className="page-number" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="mnav-txt">
                   <span className="mnav-mask">
@@ -228,21 +224,6 @@ export default function MenuSheet({ buttonRef, current }: TMenuSheetProps) {
           </div>
         </div>
       </div>
-      <span
-        className="mnav-st ms-1"
-        style={{ "--i": 0 } as React.CSSProperties}
-        aria-hidden="true"
-      />
-      <span
-        className="mnav-st ms-2"
-        style={{ "--i": 1 } as React.CSSProperties}
-        aria-hidden="true"
-      />
-      <span
-        className="mnav-st ms-3"
-        style={{ "--i": 2 } as React.CSSProperties}
-        aria-hidden="true"
-      />
     </div>
   );
 }
